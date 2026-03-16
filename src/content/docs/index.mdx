@@ -1,0 +1,34 @@
+---
+title: Welcome to AI LLM Evaluation Guide
+description: An open-source guide to testing and evaluating Claude skills and LLM-powered applications.
+template: splash
+hero:
+  tagline: Move from vibes-based testing to a rigorous, metrics-driven eval system for your AI applications.
+  actions:
+    - text: Eval Layers Overview
+      link: /ai_skill_and_llm_evaluation/eval-layers/
+      icon: right-arrow
+      variant: primary
+    - text: Tools Reference
+      link: /ai_skill_and_llm_evaluation/tools/
+      icon: open-book
+---
+
+import { CardGrid, Card } from '@astrojs/starlight/components';
+
+## What You'll Learn
+
+<CardGrid stagger>
+  <Card title="The Evals Pattern" icon="puzzle">
+    Understand why structured evaluation is the difference between a prototype and a production-ready AI system.
+  </Card>
+  <Card title="Seven Eval Layers" icon="list-format">
+    From trigger accuracy to production monitoring — a map of every class of failure and how to catch it.
+  </Card>
+  <Card title="Real Tools" icon="open-book">
+    Hands-on guidance for DeepEval, RAGAS, LangSmith, Vertex AI Eval, Humanloop, MLflow, and more.
+  </Card>
+  <Card title="CI/CD Integration" icon="rocket">
+    Learn how to wire eval suites into GitHub Actions so quality gates run on every pull request.
+  </Card>
+</CardGrid>

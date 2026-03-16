@@ -1,0 +1,192 @@
+---
+title: Eval Layers Overview
+description: A map of the seven evaluation layers every AI skill and LLM-powered application needs — from development-time trigger testing to production monitoring.
+tableOfContents:
+  minHeadingLevel: 2
+  maxHeadingLevel: 3
+sidebar:
+  order: 1
+  label: Overview
+---
+
+import { Card, CardGrid, Aside, Steps } from '@astrojs/starlight/components';
+
+Most AI applications don't fail because the model is bad. They fail because nobody measured whether it was working. This page is your map of the evaluation landscape — what to test, when to test it, and why each layer catches a different class of failure.
+
+<Aside type="tip" title="How to use this page">
+This is an orientation page, not a how-to guide. Read it to understand the full picture, then follow the links into each layer for tools, examples, and code.
+</Aside>
+
+## The Evals Pattern
+
+In traditional software engineering, testing is a first-class discipline with established patterns: unit tests, integration tests, regression suites, and production monitoring. AI application development now has the same thing — it's called **evals**.
+
+An eval framework is a structured, repeatable system for measuring AI quality using test datasets, scoring metrics, and automated judges. The core insight is that moving from "vibes-based" testing (eyeballing outputs) to metrics-driven evaluation is what separates a prototype from a production-ready system.
+
+There are two distinct activities that often get conflated:
+
+- **Evaluation** — choosing the right model or prompt by benchmarking performance across options
+- **Testing** — exploring what can go wrong in unexpected scenarios once you've made those choices
+
+Both matter. This site covers both.
+
+## The Seven Layers
+
+Evaluation happens across the full development lifecycle — from the first time you write a skill description to the day your application is serving real users. The seven layers below are ordered from development time to production time.
+
+```
+Development ──────────────────────────────────► Production
+
+  [1. Trigger] → [2. Output Quality] → [3. Regression] → [4. Variance]
+                     → [5. Edge Cases] → [6. Integration] → [7. Monitoring]
+```
+
+Each layer answers a distinct question. A failure that one layer catches will slip through all the others.
+
+### Layer Summary
+
+| Layer | The Question It Answers | When You Need It | Representative Tools |
+|---|---|---|---|
+| **1. Trigger Accuracy** | Is the skill firing at the right times? | During development | Custom pytest, DeepEval |
+| **2. Output Quality** | Are the outputs actually correct and useful? | During development | DeepEval, Vertex AI Eval, Humanloop |
+| **3. Regression Testing** | Did a change break something that was working? | Pre-release & CI/CD | DeepEval, LangSmith |
+| **4. Variance Analysis** | Are outputs consistent across repeated runs? | Pre-release | MLflow, W&B Weave, Vertex AI Experiments |
+| **5. Edge Cases** | What happens at the boundaries and under adversarial input? | Pre-release | DeepEval, custom test suites |
+| **6. Integration Testing** | Does the skill work correctly inside the full application pipeline? | Pre-release | End-to-end test harnesses |
+| **7. Production Monitoring** | Is it still working correctly for real users over time? | Production | Arize AI, Langfuse, Arize Phoenix |
+
+---
+
+## Layer Details
+
+### 1. Trigger Accuracy
+
+**The failure mode:** Your skill fires when it shouldn't, or doesn't fire when it should.
+
+Trigger accuracy tests whether the routing logic — the skill description or classifier — is well-calibrated. You test for three outcomes:
+
+- **True positives** — prompts that should trigger the skill and do
+- **False negatives** — prompts that should trigger but don't
+- **False positives** — prompts that shouldn't trigger but do
+
+[→ Trigger Accuracy deep dive](/eval-layers/trigger-accuracy)
+
+---
+
+### 2. Output Quality
+
+**The failure mode:** The skill fires correctly, but the output is wrong, incomplete, or unhelpful.
+
+Output quality evaluation has three sub-approaches:
+
+- **Human eval** — domain experts rate outputs against a rubric
+- **LLM-as-judge** — a model evaluates another model's outputs against defined criteria
+- **Reference comparison** — outputs compared against a known-good "gold standard" answer
+
+<Aside type="note" title="LLM-as-judge">
+Using a model to evaluate another model's output sounds circular, but it's well-validated in the research literature and scales far better than human review alone. The key is designing rubrics carefully and spot-checking the judge's scores against human ratings.
+</Aside>
+
+[→ Output Quality deep dive](/eval-layers/output-quality)
+
+---
+
+### 3. Regression Testing
+
+**The failure mode:** A change to the skill, prompt, or model breaks something that was previously working — and nobody notices.
+
+Regression testing means maintaining a curated dataset of input/output pairs and running them automatically every time something changes. This is the AI equivalent of a unit test suite.
+
+[→ Regression Testing deep dive](/eval-layers/regression-testing)
+
+---
+
+### 4. Variance Analysis
+
+**The failure mode:** The skill produces a different answer to the same question on different runs, making it unpredictable in production.
+
+Variance analysis means running the same prompt multiple times (typically 10–20 runs) and measuring consistency across versions using experiment tracking tools.
+
+[→ Variance Analysis deep dive](/eval-layers/variance-analysis)
+
+---
+
+### 5. Edge Case & Adversarial Testing
+
+**The failure mode:** The skill works on typical inputs but breaks on unusual, ambiguous, or adversarial ones.
+
+Edge case testing deliberately probes the boundaries with inputs that are ambiguous, out-of-scope, incomplete, or adversarially crafted.
+
+[→ Edge Case Testing deep dive](/eval-layers/edge-cases)
+
+---
+
+### 6. End-to-End Integration Testing
+
+**The failure mode:** The skill works in isolation but breaks when connected to the rest of the application.
+
+Integration testing exercises the skill inside the full pipeline — including upstream context handling, tool chaining, downstream output consumption, and error propagation.
+
+[→ Integration Testing deep dive](/eval-layers/integration-testing)
+
+---
+
+### 7. Production Monitoring & Feedback Loops
+
+**The failure mode:** The system worked at launch but degrades silently as real-world usage diverges from your test set.
+
+Production monitoring collects implicit signals (retry rates, task completion) and explicit signals (thumbs up/down) to continuously surface real-world failures.
+
+[→ Production Monitoring deep dive](/eval-layers/production-monitoring)
+
+---
+
+## How the Layers Connect: The Data Flywheel
+
+The seven layers aren't independent checkboxes — they form a feedback loop.
+
+<Steps>
+1. **Production monitoring** surfaces a new failure mode from real users
+2. That failure becomes a **regression test case** in your eval dataset
+3. The regression test informs tighter **output quality rubrics**
+4. Better rubrics catch more issues in **pre-release variance testing**
+5. The improved test suite makes **trigger accuracy** easier to measure precisely
+</Steps>
+
+This cycle — the **data flywheel** — transforms evaluation from a one-time pre-launch activity into a continuous improvement system.
+
+---
+
+## Where to Start
+
+| If you are... | Start with these layers |
+|---|---|
+| Building your first skill | Trigger Accuracy + Output Quality |
+| Preparing for a production release | Add Regression Testing + Integration Testing |
+| Running in production | Add Production Monitoring + Feedback Loops |
+| Optimising an existing system | Add Variance Analysis + Edge Cases |
+
+<Aside type="caution" title="Don't skip regression testing">
+The single most common mistake teams make is skipping regression testing until after a bad deployment. Even a small dataset of 20–30 test cases run automatically on every change catches the majority of regressions before they reach users.
+</Aside>
+
+---
+
+## The Tool Landscape
+
+<CardGrid>
+  <Card title="Open-Source Frameworks" icon="open-book">
+    DeepEval, RAGAS, Arize Phoenix — flexible, code-first, CI/CD-friendly
+  </Card>
+  <Card title="Platform Tools" icon="puzzle">
+    LangSmith, Humanloop, W&B Weave, MLflow — managed platforms with UIs and dataset management
+  </Card>
+  <Card title="Google Cloud Native" icon="rocket">
+    Vertex AI Gen AI Evaluation Service + Agent Development Kit — integrated with Google Cloud infrastructure
+  </Card>
+  <Card title="Production Observability" icon="magnifier">
+    Arize AI, Langfuse — real-time monitoring, tracing, and alerting for live systems
+  </Card>
+</CardGrid>
+
+[→ Full Tools Reference](/tools)
