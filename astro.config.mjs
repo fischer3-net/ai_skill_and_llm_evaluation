@@ -29,6 +29,16 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Guides',
+          items: [
+            { label: 'Coverage Eval Pattern', slug: 'guides/coverage-eval' },
+            {
+              label: 'Worked Example: Gemini Pro + Security Requirements',
+              slug: 'guides/gemini-security-requirements',
+            },
+          ],
+        },
+        {
           label: 'Eval Layers',
           items: [
             { label: 'Overview', slug: 'eval-layers/index' },

@@ -1,0 +1,212 @@
+# standards/dfd_conventions.yaml
+#
+# Diagramming standards for DFD security gap analysis.
+# This file is loaded by FileBasedLoader at eval time.
+#
+# How to use this file
+# ────────────────────
+# 1. Edit to match your team's actual diagramming conventions.
+#    If your team uses Lucidchart, draw.io, Visio, or Mermaid,
+#    update the shape descriptions to match what those tools produce.
+#
+# 2. If standards are spread across Confluence pages, copy the relevant
+#    content here and keep this file as the single source of truth for
+#    the eval harness until a Confluence connector is ready.
+#
+# 3. Version this file alongside your requirements corpus.
+#    When standards change, bump the version and re-run the eval
+#    to see whether recall changes.
+#
+# Source: initially extracted from Confluence DFD Standards space
+# Last updated: 2025-03-18
+
+version: "2.1"
+notation_name: "OWASP Threat Dragon"
+
+# ── Shape and annotation conventions ──────────────────────────────────────────
+#
+# Each shape entry tells the model:
+#   - what the visual element looks like in a diagram image
+#   - what it means semantically
+#   - what the absence of that element implies for the eval
+#
+# The eval prompt injects these so Gemini knows exactly what to look for
+# rather than guessing from general knowledge.
+
+shapes:
+
+  - name: trust_boundary
+    visual: "dashed red rectangle enclosing a group of components"
+    meaning: >
+      Marks a boundary between different trust zones. Components inside
+      the same rectangle share a trust level. Data flows crossing the
+      rectangle boundary require documented authentication.
+    absence_implies: >
+      Trust zones are not documented. The reviewer cannot determine
+      which flows cross trust boundaries, so REQ-001 and REQ-010
+      cannot be verified from the diagram alone.
+
+  - name: encrypted_flow_in_transit
+    visual: "padlock icon overlaid on a flow arrow, or arrow labeled 'HTTPS', 'TLS', or 'mTLS'"
+    meaning: >
+      Data in transit on this flow is encrypted. The label or icon
+      serves as the documented evidence that REQ-002 is satisfied.
+    absence_implies: >
+      Encryption in transit is not documented for this flow.
+      The requirement REQ-002 is considered missing.
+
+  - name: encrypted_datastore
+    visual: "cylinder (database) icon with a padlock or key symbol, or labeled 'encrypted'"
+    meaning: >
+      Data at rest in this store is encrypted. This is the documented
+      evidence that REQ-003 is satisfied for this datastore.
+    absence_implies: >
+      Encryption at rest is not documented for this datastore.
+      REQ-003 is considered missing.
+
+  - name: external_actor
+    visual: "rectangle with a person silhouette, or a plain rectangle outside all trust boundaries"
+    meaning: >
+      An external user, system, or service that interacts with the
+      system under review. All data flows from external actors must
+      show input validation at the trust boundary.
+    absence_implies: "Not applicable — external actors are a structural element, not a control."
+
+  - name: process
+    visual: "circle or rounded rectangle containing a process or service name"
+    meaning: "A running process, service, or application within the system."
+    absence_implies: "Not applicable — processes are structural."
+
+  - name: datastore
+    visual: "two horizontal parallel lines (classic DFD notation) or a cylinder"
+    meaning: "A persistent data store: database, file system, cache, or object store."
+    absence_implies: "Not applicable — datastores are structural."
+
+  - name: data_flow
+    visual: "arrow between components, optionally labeled with protocol or data type"
+    meaning: >
+      Data moving between two components. The direction of the arrow
+      indicates the direction of data movement, not control flow.
+      Arrow labels indicate protocol (e.g. REST, gRPC, AMQP) or
+      data classification.
+    absence_implies: "Not applicable — arrows are structural."
+
+  - name: authentication_annotation
+    visual: >
+      Lock icon on a flow arrow, or a label reading 'OAuth2', 'JWT',
+      'API Key', 'mTLS', 'SAML', or similar authentication scheme name
+    meaning: >
+      The data flow includes an authentication mechanism. This is the
+      documented evidence that REQ-001 is satisfied for this flow.
+    absence_implies: >
+      No authentication is documented on this flow. If the flow crosses
+      a trust boundary, REQ-001 is considered missing.
+
+  - name: authorization_annotation
+    visual: >
+      Shield icon on a flow arrow, or a label reading 'RBAC', 'ABAC',
+      'least privilege', or referencing a specific permission scope
+    meaning: "The service-to-service flow enforces authorization controls (REQ-004)."
+    absence_implies: >
+      Authorization is not documented for this service-to-service flow.
+      REQ-004 is considered missing.
+
+  - name: audit_logging_component
+    visual: >
+      A named component labeled 'Audit Log', 'Event Log', 'SIEM',
+      'Log Aggregator', or similar, with a flow arrow pointing to it
+      from the component generating events
+    meaning: >
+      Audit logging is present and receiving events from the connected
+      component. This satisfies REQ-005 for the flows pointing to it.
+    absence_implies: >
+      No audit logging component is shown. REQ-005 is considered missing
+      unless a log destination is labeled on individual flow arrows.
+
+  - name: input_validation_annotation
+    visual: >
+      A label reading 'WAF', 'Input Validation', 'Schema Validation',
+      or 'Sanitization' on the flow arrow from an external actor, or
+      a dedicated validation component between the external actor and
+      the first internal process
+    meaning: "Input validation is documented at the system boundary (REQ-006)."
+    absence_implies: >
+      No input validation is shown at the trust boundary for external
+      actor flows. REQ-006 is considered missing.
+
+  - name: rate_limiting_annotation
+    visual: >
+      A label reading 'Rate Limit', 'Throttle', 'WAF', or 'API Gateway'
+      on external-facing flow arrows or entry-point components
+    meaning: "Rate limiting is documented for this endpoint (REQ-008)."
+    absence_implies: >
+      No rate limiting annotation is shown on external-facing flows.
+      REQ-008 is considered missing.
+
+  - name: data_classification_label
+    visual: >
+      A tag, badge, or label on a datastore reading 'Public', 'Internal',
+      'Confidential', 'Restricted', or an equivalent classification tier
+    meaning: "The datastore's data classification level is documented (REQ-009)."
+    absence_implies: >
+      No data classification label is shown on this datastore.
+      REQ-009 is considered missing for this store.
+
+  - name: network_segmentation
+    visual: >
+      A firewall symbol, security group label, or VPC/subnet boundary
+      drawn between components in different trust zones
+    meaning: >
+      Network-level segmentation is documented between these components
+      or zones. This satisfies REQ-010.
+    absence_implies: >
+      No network segmentation control is shown between trust zones.
+      REQ-010 is considered missing.
+
+  - name: secrets_reference
+    visual: >
+      A label reading 'Vault', 'AWS Secrets Manager', 'Key Management
+      Service', 'HSM', or similar on flows or datastores that handle
+      credentials or API keys
+    meaning: "Secrets are managed by a dedicated secrets management system (REQ-007)."
+    absence_implies: >
+      No secrets management reference is shown. If the diagram depicts
+      credential flows, REQ-007 is considered missing.
+
+
+# ── Global rules ───────────────────────────────────────────────────────────────
+#
+# Rules that apply to the diagram as a whole, regardless of individual shapes.
+# These help the model reason about structural absence (e.g. no trust
+# boundaries drawn at all) rather than per-element absence.
+
+global_rules:
+
+  - >
+    Arrow direction indicates data flow direction, not control flow.
+    An arrow from Service A to Database B means A writes to B.
+
+  - >
+    All external actors must appear outside all trust boundary rectangles.
+    An actor inside a trust boundary is a diagramming error, not a
+    legitimate architectural choice.
+
+  - >
+    If no trust boundary rectangles are drawn anywhere in the diagram,
+    REQ-001 and REQ-010 cannot be verified — both should be flagged
+    as missing regardless of other annotations present.
+
+  - >
+    A requirement is satisfied only if evidence appears in the diagram.
+    Do not infer that a control exists because the architecture looks
+    standard or familiar. Absence of annotation means absence of documentation.
+
+  - >
+    Datastores connected to external-facing services must show both
+    encryption at rest (REQ-003) and data classification (REQ-009)
+    to satisfy those requirements.
+
+  - >
+    A single audit logging component receiving flows from multiple
+    services satisfies REQ-005 for all services with arrows pointing to it.
+    Services without such arrows are still considered non-compliant.

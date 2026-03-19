@@ -1,0 +1,50 @@
+# eval_config.yaml
+#
+# Central configuration for the coverage eval harness.
+# Change `standards_loader` here to switch connectors without
+# touching any harness code.
+#
+# ── Active configuration ───────────────────────────────────────────────────────
+
+model:          gemini-1.5-pro-latest
+prompt_version: v1.0
+
+corpus_path:      corpus/security_requirements_v1.yaml
+ground_truth_dir: ground_truth/
+artifacts_dir:    artifacts/
+
+# Standards loader — controls where diagramming conventions come from.
+# Currently supported: "file"
+# Planned: "confluence", "sharepoint", "notion", "git"
+standards_loader: file
+standards_path:   standards/dfd_conventions.yaml
+
+# Recall threshold used by the CI/CD regression gate.
+# Runs that score below this value will fail the pipeline.
+recall_threshold: 0.78
+
+# ── Severity weights for weighted recall ──────────────────────────────────────
+severity_weights:
+  critical: 3.0
+  high:     2.0
+  medium:   1.0
+  low:      0.5
+
+# ── Future connector configurations (inactive) ────────────────────────────────
+# Uncomment and populate when the corresponding loader is implemented.
+
+# confluence:
+#   base_url:   https://yourorg.atlassian.net
+#   space_key:  ARCH
+#   page_title: DFD Diagramming Standards
+#   username:   user@example.com
+#   api_token:  ${CONFLUENCE_API_TOKEN}   # resolved from environment at runtime
+
+# sharepoint:
+#   site_url:     https://yourorg.sharepoint.com/sites/architecture
+#   page_path:    /SitePages/DFD-Standards.aspx
+#   access_token: ${SHAREPOINT_ACCESS_TOKEN}
+
+# notion:
+#   page_id:      abc123def456
+#   notion_token: ${NOTION_TOKEN}
